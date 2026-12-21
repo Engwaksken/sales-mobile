@@ -10,6 +10,8 @@ import 'customer_orders_screen.dart';
 import 'customer_products_screen.dart';
 import 'customer_account_screen.dart';
 import 'customer_notifications_screen.dart';
+import 'notification_settings_screen.dart';
+import '../core/app_theme.dart';
 
 class CustomerHomeScreen extends StatefulWidget {
   const CustomerHomeScreen({super.key});
@@ -123,6 +125,11 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
             onSelected: (value) async {
               if (value == 'account') {
                 setState(() => index = 3);
+              } else if (value == 'notification-settings') {
+                await Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const NotificationSettingsScreen()),
+                );
+                await loadUnread();
               } else if (value == 'logout') {
                 await context.read<AuthStore>().logout();
               }
@@ -145,11 +152,20 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                 ),
               ),
               const PopupMenuItem(
+                value: 'notification-settings',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.settings_outlined),
+                  title: Text('Notification settings'),
+                ),
+              ),
+              const PopupMenuDivider(),
+              PopupMenuItem(
                 value: 'logout',
                 child: ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.logout),
-                  title: Text('Logout'),
+                  leading: Icon(Icons.logout, color: context.danger),
+                  title: Text('Logout', style: TextStyle(color: context.danger)),
                 ),
               ),
             ],

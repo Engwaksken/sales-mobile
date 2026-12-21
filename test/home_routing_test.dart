@@ -153,4 +153,27 @@ void main() {
     expect(navLabel('Payments'), findsOneWidget);
     await drainTimers(tester);
   });
+
+  testWidgets('staff account menu has profile, signature, notification settings and logout', (tester) async {
+    await pumpHome(tester, {'name': 'Admin', 'role': 'admin', 'permissions': ['*']});
+
+    await tester.tap(find.byIcon(Icons.account_circle_outlined));
+    await tester.pumpAndSettle();
+    for (final label in ['My profile', 'My signature', 'Notification settings', 'All modules', 'Logout']) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
+    await drainTimers(tester);
+  });
+
+  testWidgets('customer account menu has notification settings but no signature', (tester) async {
+    await pumpHome(tester, {'name': 'Buyer', 'role': 'customer'});
+
+    await tester.tap(find.byIcon(Icons.account_circle_outlined));
+    await tester.pumpAndSettle();
+    for (final label in ['My Account', 'Notification settings', 'Logout']) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
+    expect(find.text('My signature'), findsNothing);
+    await drainTimers(tester);
+  });
 }

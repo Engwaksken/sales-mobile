@@ -17,7 +17,10 @@ import '../core/app_theme.dart';
 /// The signed-in user's own profile: photo, name, password, and for customers
 /// their phone and delivery address.
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.showSignature = false});
+
+  /// Scroll to the signature card once loaded (the account menu's "My signature").
+  final bool showSignature;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -25,6 +28,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   final form = GlobalKey<FormState>();
+  final signatureKey = GlobalKey();
   final name = TextEditingController();
   final phone = TextEditingController();
   final address = TextEditingController();
@@ -73,6 +77,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (mounted) setState(() => error = api.messageFromError(e));
     } finally {
       if (mounted) setState(() => loading = false);
+    }
+    if (mounted && widget.showSignature) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final target = signatureKey.currentContext;
+        if (target != null && target.mounted) {
+          Scrollable.ensureVisible(target, duration: const Duration(milliseconds: 350), alignment: .1);
+        }
+      });
     }
   }
 
@@ -420,7 +432,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               if (!isCustomer) ...[
                 const SizedBox(height: 18),
-                signatureCard(),
+                KeyedSubtree(key: signatureKey, child: signatureCard()),
               ],
               const SizedBox(height: 18),
               const _AppearanceCard(),

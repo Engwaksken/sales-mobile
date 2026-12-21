@@ -79,6 +79,11 @@ class _CustomerNotificationsScreenState
             onPressed: rows.any((e) => (e as Map)['is_read'] != true)
                 ? readAll
                 : null,
+            // White on the brand-coloured top bar.
+            style: TextButton.styleFrom(
+              foregroundColor: Colors.white,
+              disabledForegroundColor: Colors.white54,
+            ),
             child: const Text('Read all'),
           ),
           IconButton(

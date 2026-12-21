@@ -485,6 +485,15 @@ class _StaffHomeScreenState extends State<StaffHomeScreen> {
                 await Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const ProfileScreen()),
                 );
+              } else if (value == 'signature') {
+                await Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const ProfileScreen(showSignature: true)),
+                );
+              } else if (value == 'notification-settings') {
+                await Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const NotificationSettingsScreen()),
+                );
+                await loadUnread();
               } else if (value == 'logout') {
                 await context.read<AuthStore>().logout();
               }
@@ -519,6 +528,22 @@ class _StaffHomeScreenState extends State<StaffHomeScreen> {
                 ),
               ),
               const PopupMenuItem(
+                value: 'signature',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.draw_outlined),
+                  title: Text('My signature'),
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'notification-settings',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.settings_outlined),
+                  title: Text('Notification settings'),
+                ),
+              ),
+              const PopupMenuItem(
                 value: 'more',
                 child: ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -526,12 +551,13 @@ class _StaffHomeScreenState extends State<StaffHomeScreen> {
                   title: Text('All modules'),
                 ),
               ),
-              const PopupMenuItem(
+              const PopupMenuDivider(),
+              PopupMenuItem(
                 value: 'logout',
                 child: ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.logout),
-                  title: Text('Logout'),
+                  leading: Icon(Icons.logout, color: context.danger),
+                  title: Text('Logout', style: TextStyle(color: context.danger)),
                 ),
               ),
             ],
