@@ -150,7 +150,7 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
           children: [
             Text('${chat['name'] ?? 'Conversation'}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
             if ((chat['phone'] ?? chat['email']) != null)
-              Text('${chat['phone'] ?? chat['email']}', style: TextStyle(fontSize: 12, color: context.muted)),
+              Text('${chat['phone'] ?? chat['email']}', style: const TextStyle(fontSize: 12, color: Colors.white70)),
           ],
         ),
         actions: [

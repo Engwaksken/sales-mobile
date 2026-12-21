@@ -223,7 +223,7 @@ class _AdminRecordScreenState extends State<AdminRecordScreen> {
         title: Text(isNew ? 'New ${singular.toLowerCase()}' : title, overflow: TextOverflow.ellipsis),
         actions: [
           if (!isNew && editable)
-            IconButton(tooltip: 'Delete', onPressed: saving ? null : delete, icon: Icon(Icons.delete_outline, color: context.danger)),
+            IconButton(tooltip: 'Delete', onPressed: saving ? null : delete, icon: const Icon(Icons.delete_outline)),
         ],
       ),
       bottomNavigationBar: editable && !loading && error == null

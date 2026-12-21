@@ -596,7 +596,7 @@ class StaffMoreScreen extends StatelessWidget {
                         'View only. Make changes on the website.',
                         style: TextStyle(
                           fontSize: 12,
-                          color: context.muted,
+                          color: Colors.white70,
                         ),
                       ),
                     ),

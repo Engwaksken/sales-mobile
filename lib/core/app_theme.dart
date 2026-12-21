@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Light and dark themes built from the admin's brand colour.
@@ -63,14 +64,18 @@ ThemeData buildAppTheme(Color brand, Brightness brightness) {
       bodyLarge: TextStyle(fontSize: 15, height: 1.45, color: body),
       bodyMedium: TextStyle(fontSize: 14, height: 1.4, color: bodyMedium),
     ),
+    // Top bar in the brand colour with white text and icons, like the website's header.
     appBarTheme: AppBarTheme(
-      backgroundColor: card,
-      foregroundColor: ink,
+      backgroundColor: brand,
+      foregroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      titleTextStyle: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: ink),
+      iconTheme: const IconThemeData(color: Colors.white),
+      actionsIconTheme: const IconThemeData(color: Colors.white),
+      titleTextStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white),
+      systemOverlayStyle: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,

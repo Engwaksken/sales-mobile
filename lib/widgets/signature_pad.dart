@@ -55,21 +55,30 @@ class _SignaturePadScreenState extends State<SignaturePadScreen> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final barColor = Theme.of(context).appBarTheme.backgroundColor ?? scheme.primary;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Draw your signature'),
         actions: [
           TextButton(
             onPressed: strokes.isEmpty ? null : () => setState(strokes.clear),
+            style: TextButton.styleFrom(foregroundColor: Colors.white, disabledForegroundColor: Colors.white54),
             child: const Text('Clear'),
           ),
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: FilledButton(
               onPressed: strokes.isEmpty || saving ? null : save,
-              style: FilledButton.styleFrom(minimumSize: const Size(88, 40)),
+              // White on the brand-coloured top bar.
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(88, 40),
+                backgroundColor: Colors.white,
+                foregroundColor: barColor,
+                disabledBackgroundColor: Colors.white24,
+                disabledForegroundColor: Colors.white70,
+              ),
               child: saving
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: barColor))
                   : const Text('Use this'),
             ),
           ),
