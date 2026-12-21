@@ -30,9 +30,22 @@ class CustomerApi {
     return List<dynamic>.from(response.data['data'] ?? []);
   }
 
-  Future<int> unreadNotifications() async {
+  /// The bell badge. Staff pass [everything] to also count pending orders and
+  /// customer chats; servers without that total fall back to system notifications.
+  Future<int> unreadNotifications({bool everything = false}) async {
     final response = await api.get('/customer/notifications/unread-count');
-    return int.tryParse('${response.data['count'] ?? 0}') ?? 0;
+    final value = everything ? (response.data['total'] ?? response.data['count']) : response.data['count'];
+    return int.tryParse('${value ?? 0}') ?? 0;
+  }
+
+  /// Staff bell: pending orders and customer chats, as on the website's bell.
+  Future<Map<String, dynamic>> inbox() async {
+    final response = await api.get('/notifications/inbox');
+    return Map<String, dynamic>.from(response.data as Map);
+  }
+
+  Future<void> readOrderNotification(int orderId, int version) async {
+    await api.post('/notifications/orders/$orderId/read', data: {'notification_version': version});
   }
 
   Future<void> readNotification(int id) async {

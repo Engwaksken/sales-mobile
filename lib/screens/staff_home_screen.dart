@@ -414,7 +414,7 @@ class _StaffHomeScreenState extends State<StaffHomeScreen> {
 
   Future<void> loadUnread() async {
     try {
-      final value = await notificationsApi.unreadNotifications();
+      final value = await notificationsApi.unreadNotifications(everything: true);
       if (mounted) setState(() => unread = value);
     } catch (_) {}
   }
