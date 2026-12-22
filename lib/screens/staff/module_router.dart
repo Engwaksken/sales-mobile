@@ -26,7 +26,7 @@ Future<void> openStatTarget(BuildContext context, String module, Map<String, dyn
     case 'stock':
       body = StockScreen(lowOnly: '${filter['low']}' == '1' || filter['low'] == true);
     case 'expenses':
-      body = const ExpensesScreen();
+      body = ExpensesScreen(from: text('from'), to: text('to'));
     case 'products':
       body = const ProductsScreen();
     case 'customers':

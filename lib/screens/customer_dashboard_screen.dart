@@ -5,7 +5,10 @@ import '../core/api_client.dart';
 import '../core/customer_api.dart';
 import '../core/config.dart';
 import '../widgets/common.dart';
+import 'customer_notifications_screen.dart';
 import 'customer_order_detail_screen.dart';
+import 'customer_orders_screen.dart';
+import 'customer_payments_screen.dart';
 
 import '../core/app_theme.dart';
 class CustomerDashboardScreen extends StatefulWidget {
@@ -47,6 +50,20 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
       if (mounted) setState(() => loading = false);
     }
   }
+
+  /// Opens a page from a card, then refreshes the counts on return.
+  Future<void> openPage(Widget page) async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+    if (mounted) load();
+  }
+
+  /// The order list, starting on the card's status.
+  Future<void> openOrders(String? status, String title) => openPage(
+        Scaffold(
+          appBar: AppBar(title: Text(title)),
+          body: CustomerOrdersScreen(initialStatus: status),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -174,31 +191,37 @@ class _CustomerDashboardScreenState extends State<CustomerDashboardScreen> {
                 icon: Icons.receipt_long_outlined,
                 label: 'All',
                 value: '${counts['all_orders'] ?? 0}',
+                onTap: () => openOrders(null, 'My Orders'),
               ),
               StatCard(
                 icon: Icons.hourglass_top,
                 label: 'Pending',
                 value: '${counts['pending_orders'] ?? 0}',
+                onTap: () => openOrders('pending', 'Pending Orders'),
               ),
               StatCard(
                 icon: Icons.local_shipping_outlined,
                 label: 'Shipping',
                 value: '${counts['shipping_orders'] ?? 0}',
+                onTap: () => openOrders('shipping', 'Shipping Orders'),
               ),
               StatCard(
                 icon: Icons.check_circle_outline,
                 label: 'Delivered',
                 value: '${counts['delivered_orders'] ?? 0}',
+                onTap: () => openOrders('delivered', 'Delivered Orders'),
               ),
               StatCard(
                 icon: Icons.payments_outlined,
                 label: 'Payments',
                 value: '${counts['payments'] ?? 0}',
+                onTap: () => openPage(const CustomerPaymentsScreen()),
               ),
               StatCard(
                 icon: Icons.notifications_outlined,
                 label: 'Unread notifications',
                 value: '${counts['unread_notifications'] ?? 0}',
+                onTap: () => openPage(const CustomerNotificationsScreen()),
               ),
             ],
           ),

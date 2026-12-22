@@ -7,7 +7,11 @@ import '../widgets/filter_bar.dart';
 import 'customer_order_detail_screen.dart';
 
 class CustomerOrdersScreen extends StatefulWidget {
-  const CustomerOrdersScreen({super.key});
+  const CustomerOrdersScreen({super.key, this.initialStatus});
+
+  /// Starting status filter (pending, shipping or delivered), e.g. from a
+  /// dashboard card.
+  final String? initialStatus;
 
   @override
   State<CustomerOrdersScreen> createState() => _CustomerOrdersScreenState();
@@ -32,7 +36,7 @@ class _CustomerOrdersScreenState extends State<CustomerOrdersScreen> {
       ],
     ),
   ];
-  Map<String, Object?> values = {};
+  late Map<String, Object?> values = {'status': widget.initialStatus};
 
   @override
   void initState() {

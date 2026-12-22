@@ -4,12 +4,18 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/api_client.dart';
+import '../core/format.dart';
 import '../widgets/filter_bar.dart';
 import 'expense_form_screen.dart';
 
 import '../core/app_theme.dart';
 class ExpensesScreen extends StatefulWidget {
-  const ExpensesScreen({super.key});
+  const ExpensesScreen({super.key, this.from, this.to});
+
+  /// Starting expense-date range (yyyy-mm-dd), e.g. from the "Month Expenses"
+  /// dashboard card. It stays on while searching until the user changes it.
+  final String? from;
+  final String? to;
 
   @override
   State<ExpensesScreen> createState() => _ExpensesScreenState();
@@ -21,6 +27,29 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   bool loading = true;
   String? error;
   List<dynamic> rows = [];
+
+  static const filters = [DateRangeFilter(id: 'date', label: 'Expense date')];
+
+  /// The range a dashboard card opened this list with.
+  late final DateTimeRange? startRange = _startingRange(widget.from, widget.to);
+
+  late Map<String, Object?> values = {'date': startRange};
+
+  /// A dashboard card's from/to, for display; a missing end shows as today.
+  static DateTimeRange? _startingRange(String? from, String? to) {
+    final start = DateTime.tryParse(from ?? '') ?? DateTime.tryParse(to ?? '');
+    if (start == null) return null;
+    final end = DateTime.tryParse(to ?? '') ?? DateTime.now();
+    return dateOnlyRange(DateTimeRange(start: start, end: end.isBefore(start) ? start : end));
+  }
+
+  bool get hasFilters => search.text.trim().isNotEmpty || values['date'] != null;
+
+  void clearFilters() {
+    search.clear();
+    setState(() => values = {'date': null});
+    searchNow();
+  }
 
   @override
   void initState() {
@@ -46,10 +75,16 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       error = null;
     });
 
+    final range = values['date'] as DateTimeRange?;
     try {
       final response = await context.read<ApiClient>().get(
         '/expenses',
-        query: {'q': search.text.trim()},
+        query: {
+          'q': search.text.trim(),
+          // Until the dates are changed, send the card's own from/to unchanged.
+          if (range != null) 'from': range == startRange ? widget.from : isoDate(range.start),
+          if (range != null) 'to': range == startRange ? widget.to : isoDate(range.end),
+        },
       );
 
       if (!mounted) return;
@@ -97,6 +132,12 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
           ),
         ),
         FilterBar(
+          filters: filters,
+          values: values,
+          onChanged: (v) {
+            setState(() => values = v);
+            searchNow();
+          },
           search: search,
           searchHint: 'Search expenses',
           onSearchChanged: (_) {
@@ -131,15 +172,12 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                 ],
               ),
             )
-          else if (rows.isEmpty && search.text.trim().isNotEmpty)
+          else if (rows.isEmpty && hasFilters)
             FilteredEmptyState(
-              message: 'No expenses match your search',
-              hint: 'Check the spelling or try other words.',
-              clearLabel: 'Clear search',
-              onClear: () {
-                search.clear();
-                searchNow();
-              },
+              message: 'No expenses match these filters',
+              hint: 'Check the spelling, or try other words or dates.',
+              clearLabel: 'Clear filters',
+              onClear: clearFilters,
             )
           else if (rows.isEmpty)
             Padding(
